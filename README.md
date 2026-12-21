@@ -64,6 +64,24 @@ output is built in chunks of at most 32 KiB, which are `buf_freeze`d and joined
 with `bytes_concat`. The oracle covers an 80 KiB+ file and an 80 KiB+ quoted
 field.
 
+## Published package
+
+The library ships as one signed package in the catalog published at
+<https://lpreimesberger.github.io/binaric-csv>. Trust keys are committed in
+[`keys/`](keys/).
+
+| package | effects | bundle id |
+| --- | --- | --- |
+| `binaric-csv` | none (pure) | `f41b735f8b1eca2614d7ffe5f7fa1668805c28c7ef1181940ca7e844314179ca` |
+
+Record `seq` 1, license `MIT`, author fingerprint
+`d330227ca04ca3303d74d0ba31b67f207725f0b8c671b6077db85fb6a218e023`.
+
+```sh
+binaric pkg search --index https://lpreimesberger.github.io/binaric-csv \
+  --trust keys/catalog.bpub.json
+```
+
 ## Build and test
 
 Requires the `binaric` CLI on `PATH`.
