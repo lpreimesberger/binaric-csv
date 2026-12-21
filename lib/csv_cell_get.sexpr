@@ -1,0 +1,16 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_cell_get (public): (str doc, i64 row_idx, i64 col_idx) -> (bool found, str value)
+;   Convenience composition of csv_row_get and csv_field_get.
+(program [] ((%doc str) (%row i64) (%col i64)) -> (bool str)
+  ((%rf %raw) (call @csv_row_get %doc %row))
+  ((%ff %val)
+    (if %rf
+      (then
+        ((%cf %cv) (call @csv_field_get %raw %col))
+        (results %cf %cv))
+      (else
+        (%f (const bool false))
+        (%e (const str ""))
+        (results %f %e))))
+  (results %ff %val))

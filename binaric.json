@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "name": "binaric-csv",
+  "license": "MIT",
+  "copyright": [
+    "Copyright (c) 2026 Creative Artistic Technology Camp"
+  ],
+  "store": ".binaric",
+  "roots": {
+    "csv_validate": "csv_validate",
+    "csv_row_count": "csv_row_count",
+    "csv_row_get": "csv_row_get",
+    "csv_field_count": "csv_field_count",
+    "csv_field_get": "csv_field_get",
+    "csv_cell_get": "csv_cell_get",
+    "csv_escape_field": "csv_escape_field",
+    "csv_join_row": "csv_join_row"
+  },
+  "targets": {
+    "binaric-csv": {
+      "kind": "bundle",
+      "roots": [
+        "*"
+      ],
+      "out": "dist/binaric-csv.bnr"
+    }
+  },
+  "tests": [
+    {
+      "name": "validate_empty",
+      "root": "csv_validate",
+      "args": [
+        ""
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "validate_trailing_lf",
+      "root": "csv_validate",
+      "args": [
+        "a,b\n"
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "validate_unclosed_quote",
+      "root": "csv_validate",
+      "args": [
+        "\"abc"
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "validate_trailing_after_close",
+      "root": "csv_validate",
+      "args": [
+        "\"a\"b"
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "validate_stray_quote",
+      "root": "csv_validate",
+      "args": [
+        "a\"b"
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "validate_quoted_newline",
+      "root": "csv_validate",
+      "args": [
+        "\"x\ny\",z\r\n"
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "row_count_empty",
+      "root": "test_row_count_value",
+      "args": [
+        ""
+      ],
+      "expect_i64": 0
+    },
+    {
+      "name": "row_count_empty_line",
+      "root": "test_row_count_value",
+      "args": [
+        "a\n\nb"
+      ],
+      "expect_i64": 3
+    },
+    {
+      "name": "row_count_invalid",
+      "root": "test_row_count_value",
+      "args": [
+        "\"a\"b\n"
+      ],
+      "expect_i64": 0
+    },
+    {
+      "name": "row_get_quoted_newline",
+      "root": "test_row_raw",
+      "args": [
+        "a,b\r\n\"x\ny\",c\n",
+        1
+      ],
+      "expect_str": "\"x\ny\",c"
+    },
+    {
+      "name": "row_get_out_of_range",
+      "root": "test_row_raw",
+      "args": [
+        "a\n",
+        1
+      ],
+      "expect_str": "<missing>"
+    },
+    {
+      "name": "field_count_empty",
+      "root": "test_field_count_value",
+      "args": [
+        ""
+      ],
+      "expect_i64": 1
+    },
+    {
+      "name": "field_count_empty_edges",
+      "root": "test_field_count_value",
+      "args": [
+        ",a,"
+      ],
+      "expect_i64": 3
+    },
+    {
+      "name": "field_count_multi_record_invalid",
+      "root": "test_field_count_value",
+      "args": [
+        "a\nb"
+      ],
+      "expect_i64": 0
+    },
+    {
+      "name": "field_get_escaped",
+      "root": "test_field_value",
+      "args": [
+        "a,\"b\"\"c\",d",
+        1
+      ],
+      "expect_str": "b\"c"
+    },
+    {
+      "name": "field_get_empty_quoted",
+      "root": "test_field_value",
+      "args": [
+        "\"\",x",
+        0
+      ],
+      "expect_str": ""
+    },
+    {
+      "name": "field_get_out_of_range",
+      "root": "test_field_value",
+      "args": [
+        "a,b",
+        2
+      ],
+      "expect_str": "<missing>"
+    },
+    {
+      "name": "cell_get_multiline",
+      "root": "test_cell_value",
+      "args": [
+        "a,b\r\n\"x\ny\",c\n",
+        1,
+        0
+      ],
+      "expect_str": "x\ny"
+    },
+    {
+      "name": "cell_get_missing_row",
+      "root": "test_cell_value",
+      "args": [
+        "a,b\n",
+        5,
+        0
+      ],
+      "expect_str": "<missing>"
+    },
+    {
+      "name": "escape_plain",
+      "root": "csv_escape_field",
+      "args": [
+        "plain"
+      ],
+      "expect_str": "plain"
+    },
+    {
+      "name": "escape_quotes_comma",
+      "root": "csv_escape_field",
+      "args": [
+        "a\"b,c"
+      ],
+      "expect_str": "\"a\"\"b,c\""
+    },
+    {
+      "name": "escape_join_row",
+      "root": "test_escape_join",
+      "args": [
+        "x",
+        "y,z"
+      ],
+      "expect_str": "x,\"y,z\""
+    },
+    {
+      "name": "join_first_empty",
+      "root": "csv_join_row",
+      "args": [
+        "",
+        "",
+        true
+      ],
+      "expect_str": ""
+    },
+    {
+      "name": "join_second_empty",
+      "root": "csv_join_row",
+      "args": [
+        "a",
+        "",
+        false
+      ],
+      "expect_str": "a,"
+    },
+    {
+      "name": "row_count_root_ok",
+      "root": "csv_row_count",
+      "args": [
+        "a,b\r\nc\n"
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "row_count_root_invalid",
+      "root": "csv_row_count",
+      "args": [
+        "\"a\"b\n"
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "row_get_root_found",
+      "root": "csv_row_get",
+      "args": [
+        "a\nb\n",
+        1
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "row_get_root_missing",
+      "root": "csv_row_get",
+      "args": [
+        "a\n",
+        3
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "field_count_root_ok",
+      "root": "csv_field_count",
+      "args": [
+        "\"a,b\",c"
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "field_count_root_invalid",
+      "root": "csv_field_count",
+      "args": [
+        "a\nb"
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "field_get_root_found",
+      "root": "csv_field_get",
+      "args": [
+        "a,b",
+        1
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "field_get_root_missing",
+      "root": "csv_field_get",
+      "args": [
+        "a,b",
+        9
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "cell_get_root_found",
+      "root": "csv_cell_get",
+      "args": [
+        "a,b\nc,d\n",
+        1,
+        1
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "cell_get_root_missing",
+      "root": "csv_cell_get",
+      "args": [
+        "a,b\n",
+        0,
+        5
+      ],
+      "expect_bool": false
+    }
+  ]
+}

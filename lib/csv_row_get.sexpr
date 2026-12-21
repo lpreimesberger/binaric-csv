@@ -1,0 +1,23 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_row_get (public): (str doc, i64 row_idx) -> (bool found, str raw_row)
+;   Raw 0-based record slice without its terminator; quoted newlines are kept.
+;   (false, "") if doc is invalid or row_idx is out of range.
+(program [] ((%doc str) (%row_idx i64)) -> (bool str)
+  (%b (prim str_as_bytes %doc))
+  ((%ok %nend %pend) (call @csv_stats %b))
+  ((%fnd %rs %re) (call @csv_rec_span %b %row_idx))
+  (%found (prim and %ok %fnd))
+  ((%ff %raw)
+    (if %found
+      (then
+        (%len (prim sub %re %rs))
+        ((%sok %sl) (prim bytes_slice %b %rs %len))
+        ((%rok %s) (prim str_from_bytes %sl))
+        (%t (const bool true))
+        (results %t %s))
+      (else
+        (%f (const bool false))
+        (%e (const str ""))
+        (results %f %e))))
+  (results %ff %raw))

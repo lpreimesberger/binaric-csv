@@ -1,0 +1,8 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; test_escape_join: pure test wrapper. Escapes two fields and joins them as a row.
+(program [] ((%a str) (%b str)) -> (str)
+  (%ea (call @csv_escape_field %a))
+  (%eb (call @csv_escape_field %b))
+  (%row (call @csv_join_row %ea %eb false))
+  (results %row))

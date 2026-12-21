@@ -1,0 +1,17 @@
+{
+  "region_args": {
+    "0:0": "%acc",
+    "0:1": "%escaped",
+    "0:2": "%is_first",
+    "1:0": "%escaped",
+    "1:1": "%acc",
+    "2:0": "%escaped",
+    "2:1": "%acc"
+  },
+  "node_outputs": {
+    "0:0": "%out",
+    "1:0": "%comma",
+    "2:0": "%t",
+    "3:0": "%u"
+  }
+}

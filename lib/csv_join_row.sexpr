@@ -1,0 +1,16 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_join_row (public): (str acc, str escaped_field, bool is_first) -> (str)
+;   If is_first, returns escaped_field; otherwise acc + "," + escaped_field.
+;   The explicit is_first flag keeps an empty first field unambiguous.
+(program [] ((%acc str) (%escaped str) (%is_first bool)) -> (str)
+  (%out
+    (if %is_first
+      (then
+        (results %escaped))
+      (else
+        (%comma (const str ","))
+        (%t (prim str_concat %acc %comma))
+        (%u (prim str_concat %t %escaped))
+        (results %u))))
+  (results %out))

@@ -1,0 +1,6 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; test_row_count_value: pure test wrapper. Returns the record count as i64 (0 if invalid).
+(program [] ((%doc str)) -> (i64)
+  ((%ok %n) (call @csv_row_count %doc))
+  (results %n))

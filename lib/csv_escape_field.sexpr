@@ -1,0 +1,17 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_escape_field (public): (str field) -> (str)
+;   If field contains , " \r or \n: wrap it in "..." and double every internal ".
+;   Otherwise return field unchanged.
+(program [] ((%field str)) -> (str)
+  (%b (prim str_as_bytes %field))
+  (%need (call @csv_needs_quote %b))
+  (%out
+    (if %need
+      (then
+        (%eb (call @csv_escape_bytes %b))
+        ((%eok %es) (prim str_from_bytes %eb))
+        (results %es))
+      (else
+        (results %field))))
+  (results %out))

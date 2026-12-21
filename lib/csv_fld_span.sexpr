@@ -1,0 +1,42 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_fld_span (internal): byte span of field `target` (0-based) in ONE valid record.
+;   Precondition: the input is a single valid record (csv_stats ok && nend == 0).
+;   (b bytes, target i64) -> (found bool, fs i64, fe i64, nfields i64)
+;   [fs, fe) is the raw field slice (still quoted if it was quoted).
+;   nfields counts fields in the record; the empty record has 1 field.
+(program [] ((%b bytes) (%target i64)) -> (bool i64 i64 i64)
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  (%seven (const i64 7))
+  (%sixteen (const i64 16))
+  (%fls (const bool false))
+  (%n (prim bytes_len %b))
+  ((%p %s %cnt %fstart %fnd %fs %fe)
+    (theta ((%l_pos i64 %zero) (%l_st i64 %zero) (%l_cnt i64 %zero)
+            (%l_fstart i64 %zero) (%l_found bool %fls) (%l_fs i64 %zero) (%l_fe i64 %zero))
+      ((%okb %byte) (prim bytes_at %b %l_pos))
+      (%code (call @csv_step %l_st %byte))
+      (%nst (prim bitand %code %seven))
+      (%fbit (prim bitand %code %sixteen))
+      (%is_fld (prim eq %fbit %sixteen))
+      (%fev (prim and %okb %is_fld))
+      (%idx_hit (prim eq %l_cnt %target))
+      (%hit (prim and %fev %idx_hit))
+      (%found2 (prim or %l_found %hit))
+      (%fs2 (select %hit %l_fstart %l_fs))
+      (%fe2 (select %hit %l_pos %l_fe))
+      (%cnt_inc (prim add %l_cnt %one))
+      (%cnt2 (select %fev %cnt_inc %l_cnt))
+      (%next_pos (prim add %l_pos %one))
+      (%fstart2 (select %fev %next_pos %l_fstart))
+      (%st2 (select %okb %nst %l_st))
+      (%cont (prim lt %next_pos %n))
+      (results %cont %next_pos %st2 %cnt2 %fstart2 %found2 %fs2 %fe2)))
+  ; The last field runs to the end of the record (no trailing delimiter).
+  (%last_hit (prim eq %cnt %target))
+  (%found_f (prim or %fnd %last_hit))
+  (%fs_f (select %fnd %fs %fstart))
+  (%fe_f (select %fnd %fe %n))
+  (%nf (prim add %cnt %one))
+  (results %found_f %fs_f %fe_f %nf))

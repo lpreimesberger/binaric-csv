@@ -1,0 +1,37 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_stats (internal): full strict scan of a byte string.
+;   (b bytes) -> (ok bool, nend i64, pend i64)
+;   ok    : the whole input is a valid CSV document (see README for the rules)
+;   nend  : number of records terminated by a newline
+;   pend  : 1 if a final record is pending without a trailing newline, else 0
+;   Record count = nend + pend. Single-record check (for raw rows): ok && nend == 0.
+(program [] ((%b bytes)) -> (bool i64 i64)
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  (%seven (const i64 7))
+  (%eight (const i64 8))
+  (%n (prim bytes_len %b))
+  ((%pos_f %st_f %nend_f)
+    (theta ((%l_pos i64 %zero) (%l_st i64 %zero) (%l_nend i64 %zero))
+      ((%okb %byte) (prim bytes_at %b %l_pos))
+      (%code (call @csv_step %l_st %byte))
+      (%nst (prim bitand %code %seven))
+      (%endbit (prim bitand %code %eight))
+      (%is_end (prim eq %endbit %eight))
+      (%st_new (select %okb %nst %l_st))
+      (%end_new (select (prim and %okb %is_end) %one %zero))
+      (%nend2 (prim add %l_nend %end_new))
+      (%pos2 (prim add %l_pos %one))
+      (%cont (prim lt %pos2 %n))
+      (results %cont %pos2 %st_new %nend2)))
+  (%s0 (prim eq %st_f %zero))
+  (%s1 (prim eq %st_f %one))
+  (%s2 (prim eq %st_f (const i64 2)))
+  (%s4 (prim eq %st_f (const i64 4)))
+  (%v01 (prim or %s0 %s1))
+  (%v24 (prim or %s2 %s4))
+  (%valid (prim or %v01 %v24))
+  (%pend_b (prim not %s0))
+  (%pend_i (select %pend_b %one %zero))
+  (results %valid %nend_f %pend_i))

@@ -1,0 +1,8 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; test_cell_value: pure test wrapper. Returns the cell value as str, or "<missing>".
+(program [] ((%doc str) (%row i64) (%col i64)) -> (str)
+  ((%f %v) (call @csv_cell_get %doc %row %col))
+  (%miss (const str "<missing>"))
+  (%out (select %f %v %miss))
+  (results %out))

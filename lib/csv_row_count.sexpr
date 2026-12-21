@@ -1,0 +1,11 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_row_count (public): (str doc) -> (bool ok, i64 count)
+;   (true, number of records) if valid ("" -> (true, 0)), else (false, 0).
+(program [] ((%doc str)) -> (bool i64)
+  (%zero (const i64 0))
+  (%b (prim str_as_bytes %doc))
+  ((%ok %nend %pend) (call @csv_stats %b))
+  (%cnt (prim add %nend %pend))
+  (%cnt_out (select %ok %cnt %zero))
+  (results %ok %cnt_out))

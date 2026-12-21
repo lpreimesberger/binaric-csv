@@ -1,0 +1,25 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_field_get (public): (str raw_row, i64 col_idx) -> (bool found, str value)
+;   Unquotes and unescapes ("" -> ") the 0-based col_idx-th field of one record.
+;   (false, "") if raw_row is not a single valid record or col_idx is out of range.
+(program [] ((%raw str) (%col i64)) -> (bool str)
+  (%zero (const i64 0))
+  (%b (prim str_as_bytes %raw))
+  ((%ok %nend %pend) (call @csv_stats %b))
+  (%no_nl (prim eq %nend %zero))
+  (%single (prim and %ok %no_nl))
+  ((%fnd %fs %fe %nf) (call @csv_fld_span %b %col))
+  (%found (prim and %single %fnd))
+  ((%ff %val)
+    (if %found
+      (then
+        (%vb (call @csv_field_value %b %fs %fe))
+        ((%vok %vs) (prim str_from_bytes %vb))
+        (%t (const bool true))
+        (results %t %vs))
+      (else
+        (%f (const bool false))
+        (%e (const str ""))
+        (results %f %e))))
+  (results %ff %val))

@@ -1,0 +1,33 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_step (internal): one step of the RFC 4180 scanner automaton.
+;   input : st = current state (0 RS, 1 FS, 2 UQ, 3 QT, 4 QQ, 5 CR, 7 INVALID)
+;           b  = next byte value 0..255
+;   output: code = next state (low 3 bits)
+;                | 0x08 when a record ends here ('\n' outside quotes)
+;                | 0x10 when a field ends here (',' or record end outside quotes)
+;   Table index = st*5 + class; class 0 '"', 1 ',', 2 '\n', 3 '\r', 4 other.
+(program [] ((%st i64) (%b i64)) -> (i64)
+  (%k0 (const i64 0))
+  (%k1 (const i64 1))
+  (%k2 (const i64 2))
+  (%k3 (const i64 3))
+  (%k4 (const i64 4))
+  (%qv (const i64 34))
+  (%cv (const i64 44))
+  (%lfv (const i64 10))
+  (%crv (const i64 13))
+  (%five (const i64 5))
+  (%is_q (prim eq %b %qv))
+  (%is_c (prim eq %b %cv))
+  (%is_lf (prim eq %b %lfv))
+  (%is_cr (prim eq %b %crv))
+  (%cls_cr (select %is_cr %k3 %k4))
+  (%cls_lf (select %is_lf %k2 %cls_cr))
+  (%cls_c (select %is_c %k1 %cls_lf))
+  (%cls (select %is_q %k0 %cls_c))
+  (%row (prim mul %st %five))
+  (%idx (prim add %row %cls))
+  (%tbl (const bytes #x"03111805020311180502071118050204030303030311180507070718070707070707070707070707"))
+  ((%okt %code) (prim bytes_at %tbl %idx))
+  (results %code))

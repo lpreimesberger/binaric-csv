@@ -1,0 +1,27 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_field_value (internal): unquote and unescape the raw field [fs, fe) of b.
+;   A field that starts with " is quoted: strip the outer quotes, then "" -> ".
+;   Otherwise the raw bytes are the value.
+;   (b bytes, fs i64, fe i64) -> bytes
+(program [] ((%b bytes) (%fs i64) (%fe i64)) -> (bytes)
+  (%one (const i64 1))
+  (%two (const i64 2))
+  (%qv (const i64 34))
+  (%len (prim sub %fe %fs))
+  (%nonempty (prim lt %fs %fe))
+  ((%fok %first) (prim bytes_at %b %fs))
+  (%first_q (prim eq %first %qv))
+  (%is_quoted (prim and %nonempty %first_q))
+  (%out
+    (if %is_quoted
+      (then
+        (%cs (prim add %fs %one))
+        (%clen (prim sub %len %two))
+        ((%sok %content) (prim bytes_slice %b %cs %clen))
+        (%uv (call @csv_unescape %content))
+        (results %uv))
+      (else
+        ((%pok %plain) (prim bytes_slice %b %fs %len))
+        (results %plain))))
+  (results %out))

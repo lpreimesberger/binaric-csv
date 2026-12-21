@@ -1,0 +1,9 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_validate (public): (str doc) -> (bool ok)
+;   True iff doc is a strict RFC 4180 document under this library's rules
+;   (see README.md). "" is valid (0 records).
+(program [] ((%doc str)) -> (bool)
+  (%b (prim str_as_bytes %doc))
+  ((%ok %nend %pend) (call @csv_stats %b))
+  (results %ok))

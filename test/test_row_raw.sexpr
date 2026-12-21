@@ -1,0 +1,8 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; test_row_raw: pure test wrapper. Returns the raw row as str, or "<missing>".
+(program [] ((%doc str) (%row i64)) -> (str)
+  ((%f %raw) (call @csv_row_get %doc %row))
+  (%miss (const str "<missing>"))
+  (%out (select %f %raw %miss))
+  (results %out))

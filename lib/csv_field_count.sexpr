@@ -1,0 +1,15 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; csv_field_count (public): (str raw_row) -> (bool ok, i64 count)
+;   (true, fields) for one valid CSV record (no unquoted newline). The empty
+;   string "" is one record with one empty field, so csv_field_count("") = (true, 1).
+;   (false, 0) if raw_row is not a single valid record.
+(program [] ((%raw str)) -> (bool i64)
+  (%zero (const i64 0))
+  (%b (prim str_as_bytes %raw))
+  ((%ok %nend %pend) (call @csv_stats %b))
+  (%no_nl (prim eq %nend %zero))
+  (%single (prim and %ok %no_nl))
+  ((%fnd %fs %fe %nf) (call @csv_fld_span %b (const i64 -1)))
+  (%cnt_out (select %single %nf %zero))
+  (results %single %cnt_out))
